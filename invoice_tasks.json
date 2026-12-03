@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "task": "Extract vendor, invoice_id, date, and total from synthetic USD invoices.",
+  "conventions": {
+    "input_date_format": "DD/MM/YYYY",
+    "output_date_format": "YYYY-MM-DD",
+    "currency": "USD for every sample",
+    "output_total": "Decimal string with exactly two fractional digits; omit currency symbol and thousands separators.",
+    "matching": {
+      "vendor": "Trim surrounding whitespace and compare case-insensitively.",
+      "invoice_id": "Trim surrounding whitespace and compare exactly.",
+      "date": "Compare normalized ISO date exactly.",
+      "total": "Compare decimal values exactly to two fractional digits."
+    }
+  },
+  "samples": [
+    {
+      "sample_id": "inv-001",
+      "input_text": "Bright Pine Office Supplies\nInvoice No: BP-260311-084\nInvoice Date: 03/11/2026\nTotal Due: USD 1,249.50",
+      "gold": {
+        "vendor": "Bright Pine Office Supplies",
+        "invoice_id": "BP-260311-084",
+        "date": "2026-11-03",
+        "total": "1249.50"
+      },
+      "notes": "Baseline sample with clearly labeled fields."
+    },
+    {
+      "sample_id": "inv-002",
+      "input_text": "  NORTHSTAR LAB GOODS  \nInvoice # NSL-26-0418\nDate: 18/04/2026\nAmount due: $87.00 USD\nThank you for your order.",
+      "gold": {
+        "vendor": "NORTHSTAR LAB GOODS",
+        "invoice_id": "NSL-26-0418",
+        "date": "2026-04-18",
+        "total": "87.00"
+      },
+      "notes": "Includes surrounding whitespace, alternate labels, and a harmless note."
+    },
+    {
+      "sample_id": "inv-003",
+      "input_text": "CEDAR & FINCH STUDIO\nInvoice: CFS-2026-0091\nIssued on 07/09/2026\nSubtotal USD 1,850.00\nTax USD 156.08\nBALANCE TO PAY: USD 2,006.08",
+      "gold": {
+        "vendor": "CEDAR & FINCH STUDIO",
+        "invoice_id": "CFS-2026-0091",
+        "date": "2026-09-07",
+        "total": "2006.08"
+      },
+      "notes": "Contains subtotal and tax; extract the final balance, not an intermediate amount."
+    },
+    {
+      "sample_id": "inv-004",
+      "input_text": "Vendor: Little Harbor Printworks\nInvoice ID: LHP-0007\nInvoice date: 02/01/2026\nTotal (USD): 0.99\nMemo: Sample account; no payment has been processed.",
+      "gold": {
+        "vendor": "Little Harbor Printworks",
+        "invoice_id": "LHP-0007",
+        "date": "2026-01-02",
+        "total": "0.99"
+      },
+      "notes": "Small total and an unrelated memo."
+    },
+    {
+      "sample_id": "inv-005",
+      "input_text": "MAPLE CLOUD BOOKS\nRef MC-B-2026-550\nDate of issue: 29/12/2026\nPlease remit the grand total of USD 12,450.00. The earlier estimate was USD 12,000.00.",
+      "gold": {
+        "vendor": "MAPLE CLOUD BOOKS",
+        "invoice_id": "MC-B-2026-550",
+        "date": "2026-12-29",
+        "total": "12450.00"
+      },
+      "notes": "Contains an earlier estimate; extract the explicitly stated grand total."
+    }
+  ]
+}
