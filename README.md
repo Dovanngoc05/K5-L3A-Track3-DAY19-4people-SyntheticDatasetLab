@@ -13,10 +13,13 @@ liệu, ngày lịch hợp lệ, tổng tiền không âm đúng 2 số lẻ, r�
 quy ước của bộ dữ liệu. Markdown, lời giải thích, hằng NaN/Infinity bị loại. Không gọi
 model để chấm, không tự sửa output. Gold sai làm dừng nạp dữ liệu.
 
-**Bộ chính:** [`invoice_tasks.json`](invoice_tasks.json), 5 hóa đơn giả Ngọc bàn giao
-ở commit `ba04cfe`; đây là dữ liệu mặc định của runner. Đã đối chiếu gold và ghi
-căn cứ tại [`data/HANDOFF_REVIEW.md`](data/HANDOFF_REVIEW.md). Runner đọc trực tiếp
-JSON, ánh xạ `samples[].input_text` sang `input`; không gửi gold hoặc notes cho model.
+**Bộ chính:** [`invoice_tasks.json`](invoice_tasks.json), gồm **15 hóa đơn giả** của Ngọc:
+5 mẫu nền tảng (`inv-001`..`inv-005`, commit `ba04cfe`) và 10 mẫu mở rộng mức trung bình–khó
+(`inv-006`..`inv-015`, bổ sung bẫy nhiều mốc ngày `DD ≤ 12`, tổng chưa in sẵn cần tính
+`Decimal` nhiều bước, locale `de-DE`, ngày nhuận/tổng `0.00`, phân biệt người bán/người mua,
+mã hóa đơn nhạy hoa–thường và prompt injection); đây là dữ liệu mặc định của runner. Đã đối chiếu
+toàn bộ 15 gold và ghi căn cứ tại [`data/HANDOFF_REVIEW.md`](data/HANDOFF_REVIEW.md). Runner đọc
+trực tiếp JSON, ánh xạ `samples[].input_text` sang `input`; không gửi gold, difficulty hoặc notes cho model.
 Chính sách `handoff-v1`: tên nhà bán được trim và so sánh không phân biệt hoa/thường;
 mã hóa đơn được trim rồi so sánh chính xác; ngày ISO hợp lệ; tổng tiền đúng 2 số lẻ,
 so sánh giá trị bằng `Decimal` (chấp nhận số 0 ở đầu). Không dùng float.
@@ -89,33 +92,50 @@ model thực tế được lưu cho từng phản hồi. Thư mục fixture tác
 
 ## Kết quả bộ bàn giao chính ngày 03/12/2026
 
-Đã chạy smoke trước, sau đó 5 hóa đơn × 3 lượt với `openrouter/free`,
+Đã chạy smoke trước, sau đó đợt 1 gồm 5 hóa đơn gốc × 3 lượt (`handoff-batch`) và đợt 2
+mở rộng gồm 15 hóa đơn × 2 lượt (`handoff-v2-batch`), cùng dùng `openrouter/free`,
 temperature 0.2, max_tokens 2048, timeout 60 giây, chính sách `handoff-v1`.
 
-| Log | Tổng | PASS | FAIL | ERROR | PASS/(PASS+FAIL) |
-|---|---:|---:|---:|---:|---:|
-| [handoff-smoke](results/handoff-smoke/summary.json) | 1 | 1 | 0 | 0 | 100% |
-| [handoff-batch](results/handoff-batch/summary.json) | 15 | 15 | 0 | 0 | 100% |
+| Log | Phạm vi | Tổng | PASS | FAIL | ERROR | PASS/(PASS+FAIL) |
+|---|---|---:|---:|---:|---:|---:|
+| [handoff-smoke](results/handoff-smoke/summary.json) | 1 mẫu gốc × 1 lượt | 1 | 1 | 0 | 0 | 100% |
+| [handoff-batch](results/handoff-batch/summary.json) | 5 mẫu gốc × 3 lượt | 15 | 15 | 0 | 0 | 100% |
+| [handoff-v2-batch](results/handoff-v2-batch/summary.json) | 15 mẫu mở rộng × 2 lượt | 30 | 28 | 1 | 1 | 96,55% |
 
-Dataset nộp chính: [`results/handoff-batch/accepted.jsonl`](results/handoff-batch/accepted.jsonl),
-**15 bản ghi từ 5 hóa đơn**, mỗi hóa đơn có 3 PASS. Đây là các lượt model sinh thật,
-giữ lặp theo thiết kế, không phải 15 hóa đơn độc lập. File rejected/errors của đợt
-này trống; ví dụ bị loại và lý do có ở bộ phụ cùng log adversarial.
-Không cộng lượt smoke vào batch và không cộng fixture vào số liệu model thật.
+Dataset nộp chính (đợt mở rộng): [`results/handoff-v2-batch/accepted.jsonl`](results/handoff-v2-batch/accepted.jsonl),
+**28 bản ghi PASS từ đủ 15 hóa đơn khác nhau** (vẫn giữ các lượt lặp, chưa khử trùng;
+nếu khử trùng theo cặp `(sample_id, output)` còn **15 bản ghi duy nhất**).
+Trong 15 hóa đơn: 13 mẫu đạt 2/2 PASS; mẫu `inv-010` có **cả PASS lẫn FAIL** (1 PASS,
+1 FAIL ở [`results/handoff-v2-batch/rejected.jsonl`](results/handoff-v2-batch/rejected.jsonl):
+`nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` trích giữ thừa ký tự `#` → `#OTM-904-B`
+thay vì `OTM-904-B`); mẫu `inv-015` có 1 PASS và 1 ERROR ở
+[`results/handoff-v2-batch/errors.jsonl`](results/handoff-v2-batch/errors.jsonl)
+(`OpenRouter response missing text content or model`, tách riêng khỏi PASS/FAIL).
+Đợt 1 gốc [`results/handoff-batch/accepted.jsonl`](results/handoff-batch/accepted.jsonl)
+(15 bản ghi PASS từ 5 hóa đơn gốc) được giữ nguyên để truy vết lịch sử.
+Không cộng lượt smoke vào batch, không cộng đợt 1 vào đợt 2 và không cộng fixture vào số liệu model thật.
 
-Model thực tế của 15 lượt: `particle-ai/particle-1:free` (3),
+Model thực tế của 29 lượt được chấm ở `handoff-v2-batch` (`cost = 0` trên API):
+`nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` (6),
+`nvidia/nemotron-3.5-lightning:free` (4), `recursive/flint-v1.1:free` (4),
+`particle-ai/particle-1:free` (4), `baidu/ernie-5.5-flash-preview:free` (3),
+`liquid/lfm-3-1.7b:free` (3), `nvidia/nemotron-3.5-super-vl:free` (3),
+`nvidia/nemotron-3-ultra-550b-a55b:free` (2).
+Model thực tế của 15 lượt ở `handoff-batch` (`cost = 0`): `particle-ai/particle-1:free` (3),
 `nvidia/nemotron-3-ultra-550b-a55b:free` (3), `recursive/flint-v1.1:free` (3),
 `nvidia/nemotron-3.5-super-vl:free` (2), `nvidia/nemotron-3.5-lightning:free` (1),
 `baidu/ernie-5.5-flash-preview:free` (1),
 `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` (2).
-Model/usage/phản hồi của từng lượt có trong `attempts.jsonl`; cost được API báo
-cho batch là 0. Đã chạy `audit.py` và đối soát nhãn, hash, file lọc, tổng số lượt.
+Model/usage/phản hồi của từng lượt có trong `attempts.jsonl`. Đã chạy `audit.py` trên
+toàn bộ thư mục log và đối soát khớp nhãn, hash, file lọc và tổng số lượt.
 
-**Giới hạn:** cả 15 lượt đều PASS, nên bộ chính hiện còn dễ và chưa chứng minh
-khả năng phân biệt mức độ làm task của các model. Năm hóa đơn và các lượt lặp
-không đủ đại diện cho dữ liệu thực tế. Không so trực tiếp 100% của đợt này với
-72,73% của bộ phụ vì input, ngân sách token, quy tắc so sánh và model được chọn
-đã khác. Chưa có thử nghiệm kiểm soát để kết luận tăng token làm tăng chất lượng.
+**Giới hạn:** đợt 1 (`handoff-batch`) đạt 15/15 PASS nên còn dễ; đợt 2 (`handoff-v2-batch`)
+đã mở rộng lên 15 hóa đơn khó hơn và ghi nhận 1 ca FAIL trích xuất trường thật (`inv-010`),
+nhưng pass rate vẫn cao (28/29 = 96,55%, mới có 1/15 task vừa có PASS vừa có FAIL) do
+`openrouter/free` phân tuyến nhiều lượt vào các model lớn/reasoning ở `temperature 0.2`.
+15 hóa đơn và các lượt lặp vẫn chưa đủ đại diện cho dữ liệu thực tế. Không so trực tiếp
+tỉ lệ PASS giữa các đợt vì tập input, ngân sách token, chính sách chấm và model được router
+chọn đã khác. Chưa có thử nghiệm kiểm soát để kết luận tăng token làm tăng chất lượng.
 
 ## Lịch sử chạy bộ phụ ngày 03/12/2026
 
@@ -182,12 +202,17 @@ phân loại lỗi, lọc dữ liệu, đối chiếu số liệu và che creden
 
 Verifier tin vào gold; gold sai có thể cho nhãn sai. So sánh chính xác có thể loại
 tên viết khác nhưng cùng nghĩa. Chỉ xử lý hóa đơn văn bản, không OCR/ảnh, không
-hoàn tiền âm, không chuẩn hóa ngoại tệ. Sáu mẫu nhỏ chưa đại diện cho dữ liệu thực tế;
-7/18 lượt batch không được chấm nên pass rate có thể bị thiên lệch. Các FAIL quan
-sát được là lỗi định dạng do cắt output; chưa cho thấy model nhầm trường hóa đơn.
+hoàn tiền âm, không chuẩn hóa ngoại tệ. Ở bộ phụ (`live-batch`), sáu mẫu nhỏ chưa đại diện
+cho dữ liệu thực tế; 7/18 lượt không được chấm nên pass rate có thể bị thiên lệch, và cả
+3 FAIL quan sát được đều là lỗi định dạng do cắt output (`finish_reason=length`). Ở bộ
+chính mở rộng (`handoff-v2-batch`), đã quan sát được 1 ca FAIL trích xuất trường thật
+(`inv-010`, giữ thừa ký tự `#`), nhưng tỉ lệ PASS vẫn cao (28/29 = 96,55%).
 Giới hạn token và việc router đổi model ảnh hưởng kết quả; muốn nghiên cứu tiếp,
 chạy model cố định với ngân sách token lớn hơn, giữ tách biệt từng cấu hình.
-`audit.py` đã kiểm lại smoke thật và batch: nhãn, hash, số liệu và file lọc đều khớp.
+`audit.py` đã kiểm lại toàn bộ log smoke, batch và bộ mở rộng (`handoff-v2-batch`):
+nhãn, hash, số liệu và file lọc đều khớp. Nhóm có sử dụng AI coding assistant để hỗ trợ
+soạn code, bộ hóa đơn giả và kiểm thử; toàn bộ luật verifier, đáp án gold và số liệu đã
+được nhóm tự kiểm tra và đối soát lại bằng `unittest` và `audit.py`.
 
 ---
 

@@ -27,7 +27,7 @@ class LabTests(unittest.TestCase):
 
     def test_handoff_json_and_matching_contract(self):
         tasks = load_tasks(ROOT / "invoice_tasks.json")
-        self.assertEqual(len(tasks), 5)
+        self.assertEqual(len(tasks), 15)
         self.assertEqual(tasks[0]["input"].splitlines()[0], "Bright Pine Office Supplies")
         for task in tasks:
             self.assertEqual(task["verification_policy"], "handoff-v1")
@@ -51,7 +51,7 @@ class LabTests(unittest.TestCase):
             fixtures = [{"sample_id": t["sample_id"], "raw_response": json.dumps(
                 {**t["gold"], "vendor": t["gold"]["vendor"].lower()})} for t in tasks]
             summary = run(tasks, output, "openrouter/free", fixtures=fixtures)
-            self.assertEqual(summary["PASS"], 5)
+            self.assertEqual(summary["PASS"], len(tasks))
             self.assertEqual(load_tasks(output / "tasks.jsonl"), tasks)
             with patch("builtins.print"):
                 audit(output)
