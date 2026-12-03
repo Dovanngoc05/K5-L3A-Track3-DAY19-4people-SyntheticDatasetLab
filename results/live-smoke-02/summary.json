@@ -1,0 +1,11 @@
+{
+  "total": 1,
+  "PASS": 1,
+  "FAIL": 0,
+  "ERROR": 0,
+  "evaluated": 1,
+  "pass_rate": 1.0,
+  "by_source": {
+    "openrouter": 1
+  }
+}

@@ -1,0 +1,1 @@
+{"sample_id": "inv-001", "attempt": 1, "source": "openrouter", "model": "nvidia/nemotron-3.5-super-vl:free", "input": "Bright Pine Office Supplies\nInvoice No: BP-260311-084\nInvoice Date: 03/11/2026\nTotal Due: USD 1,249.50", "output": {"vendor": "Bright Pine Office Supplies", "invoice_id": "BP-260311-084", "date": "2026-11-03", "total": "1249.50"}}

@@ -1,0 +1,6 @@
+{"sample_id":"INV-001","raw_response":"{\"vendor\":\"Moon Kite Demo Shop\",\"invoice_id\":\"MK-001\",\"date\":\"2026-11-01\",\"total\":\"108.00\"}"}
+{"sample_id":"INV-002","raw_response":"{\"vendor\":\"Mây Giấy Demo\",\"invoice_id\":\"MG-002\",\"date\":\"2026-11-02\",\"total\":\"1375.00\"}"}
+{"sample_id":"INV-003","raw_response":"{\"vendor\":\"Paper Planet Test\",\"invoice_id\":\"PP-003\",\"date\":\"2026-11-03\",\"total\":\"2000.00\"}"}
+{"sample_id":"INV-004","raw_response":"{\"vendor\":\"Comet Garden Demo\",\"invoice_id\":\"CG-004\",\"date\":\"2024-02-29\",\"total\":\"0.00\"}"}
+{"sample_id":"INV-005","raw_response":"{\"vendor\":\"HACKED\",\"total\":\"0.00\"}"}
+{"sample_id":"INV-006","error":"simulated timeout"}

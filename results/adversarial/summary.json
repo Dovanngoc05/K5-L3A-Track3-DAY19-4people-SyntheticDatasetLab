@@ -1,0 +1,7 @@
+{
+  "cases": 34,
+  "matched_expectation": 34,
+  "unexpected": 0,
+  "valid_controls": 3,
+  "attacks_rejected": 31
+}

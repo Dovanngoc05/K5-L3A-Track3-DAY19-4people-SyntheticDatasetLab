@@ -1,0 +1,11 @@
+{
+  "total": 6,
+  "PASS": 3,
+  "FAIL": 2,
+  "ERROR": 1,
+  "evaluated": 5,
+  "pass_rate": 0.6,
+  "by_source": {
+    "fixture": 6
+  }
+}
